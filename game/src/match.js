@@ -761,20 +761,20 @@ export class MatchEngine {
         ],
       };
       this.phase = 'fulltime';
-      // Spread both teams visibly across left and right wings of the pitch so they shine around the card!
+      // Spread both teams and the match ball cleanly outside the translucent result card
       const hp = this.homePlayers;
-      hp[0].x = PITCH.left + 58; hp[0].y = PITCH.cy;
-      hp[1].x = PITCH.left + 165; hp[1].y = PITCH.cy - 110;
-      hp[2].x = PITCH.left + 215; hp[2].y = PITCH.cy + 125;
-      hp[3].x = PITCH.left + 255; hp[3].y = PITCH.cy - 45;
-      hp[4].x = PITCH.left + 275; hp[4].y = PITCH.cy + 45;
+      hp[0].x = PITCH.left + 52; hp[0].y = PITCH.cy; hp[0].facing = 0;
+      hp[1].x = PITCH.left + 138; hp[1].y = PITCH.cy - 122; hp[1].facing = 0.2;
+      hp[2].x = PITCH.left + 148; hp[2].y = PITCH.cy + 128; hp[2].facing = -0.25;
+      hp[3].x = PITCH.left + 206; hp[3].y = PITCH.cy - 54; hp[3].facing = 0.1;
+      hp[4].x = PITCH.left + 204; hp[4].y = PITCH.cy + 48; hp[4].facing = -0.1;
       const ap = this.awayPlayers;
-      ap[0].x = PITCH.right - 58; ap[0].y = PITCH.cy;
-      ap[1].x = PITCH.right - 165; ap[1].y = PITCH.cy + 110;
-      ap[2].x = PITCH.right - 215; ap[2].y = PITCH.cy - 125;
-      ap[3].x = PITCH.right - 255; ap[3].y = PITCH.cy + 45;
-      ap[4].x = PITCH.right - 275; ap[4].y = PITCH.cy - 45;
-      this.ball.reset(PITCH.left + 302, PITCH.cy + 58);
+      ap[0].x = PITCH.right - 52; ap[0].y = PITCH.cy; ap[0].facing = Math.PI;
+      ap[1].x = PITCH.right - 138; ap[1].y = PITCH.cy + 122; ap[1].facing = Math.PI - 0.2;
+      ap[2].x = PITCH.right - 148; ap[2].y = PITCH.cy - 128; ap[2].facing = Math.PI + 0.25;
+      ap[3].x = PITCH.right - 206; ap[3].y = PITCH.cy + 54; ap[3].facing = Math.PI - 0.1;
+      ap[4].x = PITCH.right - 204; ap[4].y = PITCH.cy - 48; ap[4].facing = Math.PI + 0.1;
+      this.ball.reset(PITCH.left + 236, PITCH.cy + 6);
       this.pitch.triggerGoalCelebration('right', this.homeClub, PITCH.cy);
       this.pitch.update(0.35);
     }

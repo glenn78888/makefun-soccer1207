@@ -216,11 +216,11 @@ export class HudRenderer {
     ctx.fill();
 
     // Bottom-right compact controls strip
-    const cw = 486;
+    const cw = 596;
     const cx = VIEW.width - cw - 20;
     const cy = VIEW.height - 54;
-    ctx.fillStyle = 'rgba(13, 20, 34, 0.88)';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+    ctx.fillStyle = 'rgba(13, 20, 34, 0.90)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.20)';
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.roundRect(cx, cy, cw, 38, 10);
@@ -232,7 +232,7 @@ export class HudRenderer {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#e2e8f0';
     ctx.fillText(
-      'WASD Move   ·   LMB / J Pass   ·   Hold RMB / K Shoot   ·   Space Lob / Tackle   ·   Shift Sprint   ·   Q Switch',
+      'WASD Move  ·  LMB/J Pass  ·  Hold RMB/K Shoot  ·  Space Lob/Tackle  ·  Shift Sprint  ·  Q Switch',
       cx + cw * 0.5,
       cy + 19.5,
     );

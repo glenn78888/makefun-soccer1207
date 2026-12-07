@@ -29,6 +29,8 @@ import {
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Scorer caps (reference/gate.json): only text_max_bytes shapes dossier.json bytes;
+// the remaining caps refuse entries that would fail gate checks.
 const caps: DossierCaps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
@@ -50,7 +52,8 @@ if (existsSync(join(here, 'screenshots'))) {
 }
 
 try {
-  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+  const dossierBytes = buildDossier(out, caps);
+  writeFileSync(join(out, 'dossier.json'), dossierBytes);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   console.error(formatRefusals(out, 'game', caps, err));

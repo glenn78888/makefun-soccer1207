@@ -50,9 +50,9 @@ export const PHYSICS = {
   tackleSpeed: 390,
   tackleDuration: 0.28,
   tackleCooldown: 0.92,
-  staminaDrainPerSec: 28,
-  staminaRegenMove: 13,
-  staminaRegenIdle: 24,
+  staminaDrainPerSec: 27,
+  staminaRegenMove: 15,
+  staminaRegenIdle: 28,
   lowStaminaThreshold: 22,
 };
 

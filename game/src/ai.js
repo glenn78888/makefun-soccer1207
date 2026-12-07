@@ -58,8 +58,6 @@ export function updateTeamAI({
   actions,
 }) {
   const team = teamPlayers[0].team;
-  const teamHasBall = ball.owner && ball.owner.team === team;
-  const oppHasBall = ball.owner && ball.owner.team !== team;
 
   // Identify primary presser (nearest outfield player to ball) and cover defender
   const outfield = teamPlayers.filter((p) => p.role !== 'GK' && p !== controlledPlayer);
@@ -81,6 +79,10 @@ export function updateTeamAI({
       continue;
     }
 
+    // Evaluate live possession after earlier teammates may have passed or shot
+    const teamHasBall = Boolean(ball.owner && ball.owner.team === team);
+    const oppHasBall = Boolean(ball.owner && ball.owner.team !== team);
+
     // Off-ball movement: pressing, cover, or attacking support runs
     let target = player.getFormationAnchor(ball, teamHasBall);
     let wantSprint = false;
@@ -97,6 +99,7 @@ export function updateTeamAI({
         // Attempt a clean tackle when closing in on opponent carrier
         if (
           oppHasBall &&
+          ball.owner &&
           dist < 56 &&
           dist > 22 &&
           player.tackleCooldown <= 0 &&
@@ -133,7 +136,7 @@ export function updateTeamAI({
           };
         }
       }
-    } else {
+    } else if (ball.owner) {
       // Attacking support runs into open channels to create passing triangles!
       const carrier = ball.owner;
       const distToCarrier = Math.hypot(player.x - carrier.x, player.y - carrier.y);
@@ -196,37 +199,57 @@ function updateCarrierAI(player, teammates, opponents, ball, difficulty, dt, rng
   }, 999);
 
   if (player.aiDecisionTimer <= 0) {
-    player.aiDecisionTimer = difficulty.aiReaction * (0.75 + rng() * 0.5);
+    player.aiDecisionTimer = difficulty.aiReaction * (1.25 + rng() * 0.65);
 
-    // 1. Shoot when in striking range with an opening
-    if (distToGoal < 355 && (player.attackDir > 0 ? player.x > PITCH.cx + 75 : player.x < PITCH.cx - 75)) {
-      const aimCornerY = PITCH.cy + (rng() < 0.5 ? -44 : 44) * (0.6 + rng() * 0.4);
-      const spread = (1 - difficulty.aiPassAccuracy) * 0.22;
+    // Check if an opponent is directly blocking the shooting lane
+    const goalAngle = Math.atan2(PITCH.cy - player.y, targetGoalX - player.x);
+    const gx = Math.cos(goalAngle);
+    const gy = Math.sin(goalAngle);
+    let shotBlocked = false;
+    for (const opp of opponents) {
+      if (opp.role === 'GK') continue;
+      const ox = opp.x - player.x;
+      const oy = opp.y - player.y;
+      const proj = ox * gx + oy * gy;
+      if (proj > 12 && proj < distToGoal - 24) {
+        const perp = Math.abs(ox * -gy + oy * gx);
+        if (perp < 28) {
+          shotBlocked = true;
+          break;
+        }
+      }
+    }
+
+    // 1. Shoot when in genuine striking range with a clear angle
+    const inAttackZone = player.attackDir > 0 ? player.x > PITCH.cx + 150 : player.x < PITCH.cx - 150;
+    if (distToGoal < 285 && inAttackZone && !shotBlocked && rng() < 0.72) {
+      const aimCornerY = PITCH.cy + (rng() < 0.5 ? -48 : 48) * (0.55 + rng() * 0.45);
+      const spread = (1 - difficulty.aiPassAccuracy) * 0.24;
       const angle = Math.atan2(aimCornerY - player.y, targetGoalX - player.x) + (rng() - 0.5) * spread;
-      const power = 0.62 + rng() * 0.34;
+      const power = 0.58 + rng() * 0.36;
       actions.shoot(player, angle, power);
       return;
     }
 
-    // 2. Pass when under pressure or when a forward teammate is wide open
-    const forwardAngle = Math.atan2(PITCH.cy - player.y, targetGoalX - player.x);
-    const openMate = findBestPassTarget(player, teammates, opponents, forwardAngle, 1.35);
+    // 2. Pass to build passing triangles when pressed or when a teammate is in a better position
+    const openMate = findBestPassTarget(player, teammates, opponents, goalAngle, 1.45);
     const shouldPass =
       openMate &&
-      (pressure < 82 ||
-        (openMate.x - player.x) * player.attackDir > 95 ||
-        rng() < 0.32);
+      (pressure < 88 ||
+        shotBlocked ||
+        (openMate.x - player.x) * player.attackDir > 80 ||
+        rng() < 0.44);
 
     if (shouldPass) {
-      const leadX = openMate.x + openMate.vx * 0.24;
-      const leadY = openMate.y + openMate.vy * 0.24;
-      const spread = (1 - difficulty.aiPassAccuracy) * 0.16;
+      const leadX = openMate.x + openMate.vx * 0.22;
+      const leadY = openMate.y + openMate.vy * 0.22;
+      const spread = (1 - difficulty.aiPassAccuracy) * 0.14;
       const angle = Math.atan2(leadY - player.y, leadX - player.x) + (rng() - 0.5) * spread;
       const dist = Math.hypot(leadX - player.x, leadY - player.y);
-      if (dist > 260 && rng() < 0.35) {
+      if (dist > 265 && rng() < 0.32) {
         actions.lobPass(player, angle);
       } else {
-        actions.pass(player, angle, Math.min(1, dist / 360));
+        actions.pass(player, angle, Math.min(1, dist / 350));
       }
       return;
     }

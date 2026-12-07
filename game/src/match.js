@@ -552,9 +552,10 @@ export class MatchEngine {
       if (p.stunTimer > 0) continue;
       if (p === ball.lastKicker && ball.kickGrace > 0) continue;
 
+      const isFriendlyPass = ball.lastTeam === p.team && ball.lastKickType !== 'shot';
       const reach = p.role === 'GK' && p.diveTimer > 0
         ? PHYSICS.playerRadius + PHYSICS.ballRadius + 16
-        : PHYSICS.playerRadius + PHYSICS.ballRadius + 5;
+        : PHYSICS.playerRadius + PHYSICS.ballRadius + (isFriendlyPass ? 9 : 5);
       const dist = Math.hypot(p.x - ball.x, p.y - ball.y);
       const heightLimit = p.role === 'GK' ? PITCH.goalHeight + 4 : maxPickupZ;
 
